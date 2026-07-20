@@ -1,17 +1,15 @@
-8const express = require('express');
+const express = require('express');
 const cors = require('cors');
 const app = express();
 
 app.use(cors());
 app.use(express.json());
 
-// Draw state
 let drawState = {
   triggered: false,
   assignments: {}
 };
 
-// Dummy player pool for testing
 const PLAYERS = {
   def: ['Trent Alexander-Arnold','Virgil van Dijk','William Saliba','Ruben Dias','Pedro Porro','Marc Guehi','Josko Gvardiol','Levi Colwill','Ezri Konsa','Gabriel Magalhaes'],
   mid1: ['Mohamed Salah','Phil Foden','Bukayo Saka','Cole Palmer','Bruno Fernandes','Martin Odegaard','James Maddison','Eberechi Eze','Jarrod Bowen','Marcus Rashford'],
@@ -19,7 +17,6 @@ const PLAYERS = {
   str: ['Erling Haaland','Ollie Watkins','Alexander Isak','Dominic Solanke','Chris Wood','Yoane Wissa','Jean-Philippe Mateta','Lyle Foster','Danny Welbeck','Evan Ferguson']
 };
 
-// Participants
 const PARTICIPANTS = {};
 for (let i = 1; i <= 40; i++) PARTICIPANTS[i] = 'Player ' + i;
 
@@ -32,17 +29,14 @@ function shuffle(arr) {
   return a;
 }
 
-// TRIGGER THE DRAW
 app.post('/trigger', (req, res) => {
   if (drawState.triggered) {
     return res.json({ success: false, message: 'Draw already triggered' });
   }
-
   const defs = shuffle(PLAYERS.def);
   const mid1s = shuffle(PLAYERS.mid1);
   const mid2s = shuffle(PLAYERS.mid2);
   const strs = shuffle(PLAYERS.str);
-
   for (let i = 1; i <= 40; i++) {
     const idx = (i - 1) % 10;
     drawState.assignments[i] = [
@@ -52,12 +46,10 @@ app.post('/trigger', (req, res) => {
       { pos: 'str', name: strs[idx], club: 'Club TBA' }
     ];
   }
-
   drawState.triggered = true;
   res.json({ success: true, message: 'Draw triggered! 40 packs assigned.' });
 });
 
-// GET PACK
 app.get('/pack/:num', (req, res) => {
   const num = parseInt(req.params.num);
   if (!drawState.triggered) {
@@ -73,11 +65,10 @@ app.get('/pack/:num', (req, res) => {
   });
 });
 
-// STATUS
 app.get('/status', (req, res) => {
   res.json({ triggered: drawState.triggered });
 });
-// RESET (for testing only)
+
 app.post('/reset', (req, res) => {
   drawState = { triggered: false, assignments: {} };
   res.json({ success: true, message: 'Draw reset' });
