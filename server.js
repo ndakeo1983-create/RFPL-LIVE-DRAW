@@ -1,4 +1,4 @@
-const express = require('express');
+8const express = require('express');
 const cors = require('cors');
 const app = express();
 
@@ -76,6 +76,11 @@ app.get('/pack/:num', (req, res) => {
 // STATUS
 app.get('/status', (req, res) => {
   res.json({ triggered: drawState.triggered });
+});
+// RESET (for testing only)
+app.post('/reset', (req, res) => {
+  drawState = { triggered: false, assignments: {} };
+  res.json({ success: true, message: 'Draw reset' });
 });
 
 const PORT = process.env.PORT || 3000;
